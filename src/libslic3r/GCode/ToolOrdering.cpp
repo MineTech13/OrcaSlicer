@@ -11,6 +11,7 @@
 #include "ClipperUtils.hpp"
 #include "ParameterUtils.hpp"
 #include "GCode/ToolOrderUtils.hpp"
+#include "GCode/PurgeTower.hpp"
 #include "FilamentGroupUtils.hpp"
 #include "MultiNozzleUtils.hpp"
 #include "FilamentMixer.hpp"
@@ -2947,12 +2948,12 @@ void ToolOrdering::reorder_extruders_for_minimum_flush_volume(bool reorder_first
 
     using FlushMatrix = std::vector<std::vector<float>>;
     size_t             nozzle_nums = print_config->nozzle_diameter.values.size();
-    const auto wipe_tower_type = m_print->wipe_tower_type();
+    const PurgeTower &tower = m_print->purge_tower();
 
     std::vector<FlushMatrix> nozzle_flush_mtx;
     for (size_t nozzle_id = 0; nozzle_id < nozzle_nums; ++nozzle_id) {
         std::vector<std::vector<float>> wipe_volumes;
-        if ((print_config->purge_in_prime_tower && print_config->single_extruder_multi_material) || wipe_tower_type == WipeTowerType::Type1) {
+        if (tower.purges_flush_volumes(*print_config)) {
             wipe_volumes = flush_volumes_for_nozzle(print_config->flush_volumes_matrix.values, nozzle_id, nozzle_nums, number_of_extruders);
         } else {
             // populate wipe_volumes with prime_volume
