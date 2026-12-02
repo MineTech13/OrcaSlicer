@@ -2958,3 +2958,21 @@ TEST_CASE("Each filament's walls keep their own max volumetric speed", "[MultiFi
     REQUIRE(at != std::string::npos);
     CHECK_THAT(std::stod(gcode.substr(at + tag.size())), Catch::Matchers::WithinRel(2.0, 0.01));
 }
+
+TEST_CASE("A used filament slot past the tool count warns only on a printer that addresses slots as tools", "[MultiFilament]")
+{
+    const bool bambu = GENERATE(false, true);
+    CAPTURE(bambu);
+
+    DynamicPrintConfig config = slot_tool_warning_config(/*tools=*/2, /*filaments=*/3);
+    auto overrides = slot_tool_overrides({ 3 });
+    Print print;
+    Model model;
+    init_print(std::vector<TriangleMesh>{ cube(20) }, print, model, config, &overrides);
+    print.set_machine(Machine::from_bambu_flag(bambu));
+
+    std::vector<StringObjectException> warnings;
+    const StringObjectException err = print.validate(&warnings);
+    CHECK(err.string.empty());
+    CHECK(has_slot_tool_warning(warnings, "3") == !bambu);
+}
