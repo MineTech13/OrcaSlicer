@@ -936,7 +936,8 @@ class GizmosTest:
         state(f"{s} 1", after0)
         self.press({"imgui": "Union", "index": 0})
         self.click({"object": 0, "spot": "front"})
-        self.click({"object": 1, "spot": "top"})
+        # The middle of B's top is A's top corner, in the same plane, so a click there can land on A.
+        self.click({"object": 1, "point": [5, 5, 10]})
         state(f"{s} 2", after0)
         self.listed_in_order(f"{s} 2", ["A", "B"])
         self.press({"imgui_name": "btn"})
